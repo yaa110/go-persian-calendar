@@ -730,3 +730,31 @@ func BenchmarkFormat(b *testing.B) {
 
 	runtime.KeepAlive(s)
 }
+
+func TestZoneOffsetNegativeFractionalHours(t *testing.T) {
+	tests := []struct {
+		offset int
+		want   string
+		want2  string
+		want3  string
+	}{
+		{-12600, "-03:30", "-0330", "-03"},
+		{-1800, "-00:30", "-0030", "-00"},
+		{-34200, "-09:30", "-0930", "-09"},
+		{-3600, "-01:00", "-0100", "-01"},
+		{19800, "+05:30", "+0530", "+05"},
+		{1800, "+00:30", "+0030", "+00"},
+	}
+	for _, tc := range tests {
+		pt := ptime.Date(1400, ptime.Farvardin, 1, 0, 0, 0, 0, time.FixedZone("test", tc.offset))
+		if got := pt.ZoneOffset(); got != tc.want {
+			t.Errorf("offset %d: ZoneOffset() = %q, want %q", tc.offset, got, tc.want)
+		}
+		if got := pt.ZoneOffset("-0700"); got != tc.want2 {
+			t.Errorf("offset %d: ZoneOffset(-0700) = %q, want %q", tc.offset, got, tc.want2)
+		}
+		if got := pt.ZoneOffset("-07"); got != tc.want3 {
+			t.Errorf("offset %d: ZoneOffset(-07) = %q, want %q", tc.offset, got, tc.want3)
+		}
+	}
+}

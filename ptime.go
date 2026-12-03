@@ -893,16 +893,22 @@ func (t Time) ZoneOffset(f ...string) string {
 		}
 	}
 
+	sign := byte('+')
+	if offset < 0 {
+		sign = '-'
+		offset = -offset
+	}
+
 	h := offset / 3600
 	m := (offset - h*3600) / 60
 
 	switch format {
 	case "-0700", "Z0700":
-		return fmt.Sprintf("%+03d%02d", h, m)
+		return fmt.Sprintf("%c%02d%02d", sign, h, m)
 	case "-07":
-		return fmt.Sprintf("%+03d", h)
+		return fmt.Sprintf("%c%02d", sign, h)
 	default:
-		return fmt.Sprintf("%+03d:%02d", h, m)
+		return fmt.Sprintf("%c%02d:%02d", sign, h, m)
 	}
 }
 
